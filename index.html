@@ -267,9 +267,10 @@ document.querySelectorAll('.lang [data-lang]').forEach(a=>a.addEventListener('cl
     if(f.elements['_honey'].value)return;
     btn.disabled=true;say(T().sending);
     try{
-      const r=await fetch('https://formsubmit.co/ajax/info@virastudio.am',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+      const r=await fetch('https://formsubmit.co/ajax/info@virastudio.am',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify({name:f.elements['name'].value.trim(),email:em.value.trim(),message:msg.value.trim(),_replyto:em.value.trim(),_subject:'New enquiry — virastudio.am',_template:'table',_captcha:'false',language:document.documentElement.lang})});
-      const j=await r.json().catch(()=>({}));
+      clearTimeout(to);const j=await r.json().catch(()=>({}));
       if(r.ok&&String(j.success)!=='false'){f.classList.add('done');say(T().ok,'ok');}else throw 0;
     }catch(_){btn.disabled=false;say(T().err,'err');}
   });
