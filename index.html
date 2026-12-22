@@ -74,7 +74,7 @@ html.scroll #about{display:block}
 #about .uc2{font:500 10px/1.8 "RaelaM",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#8a8a8a;text-align:right}
 #about .uc2 i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#F4F3EF;margin-right:10px;animation:pulse 1.6s ease-in-out infinite;vertical-align:middle}
 #about .legal{margin-top:56px;padding-top:22px;border-top:1px solid #ffffff1a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font:500 10px/1.6 "RaelaM",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#6d6d6a}
-html.scrolled #bot,html.scrolled #info{opacity:0;pointer-events:none}
+html.scrolled #bot{opacity:0;pointer-events:none}html.scrolled #info{pointer-events:none}
 @media (max-width:820px){#about .cols{grid-template-columns:1fr}#about .uc2{text-align:left}}
 
 /* ---- about: scroll choreography ---- */
@@ -316,16 +316,16 @@ Promise.all([document.fonts.load('700 40px Raela'),document.fonts.load('300 40px
   ab.querySelectorAll('.split').forEach(h=>{const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.append(t);else{const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s);}});c.replaceWith(f);}else walk(c);});};walk(h);});
   const words=[...ab.querySelectorAll('h2 .w')];
   // the line: one fluid stroke from the headline, down through the studio, ending under the email
-  let L=0;
+  let L=0,X0=0;
   function buildLine(){
     const R=ab.getBoundingClientRect(),off=e=>{const r=e.getBoundingClientRect();return{x:r.left-R.left,y:r.top-R.top,w:r.width,h:r.height};};
     const h2=off(ab.querySelector('h2')),cols=off(ab.querySelector('.cols')),mail=off(ab.querySelector('.mail')),W=R.width,H=ab.scrollHeight;
     fsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);fsvg.style.height=H+'px';
     const narrow=W<820;let P;
     const my=mail.y+mail.h+9;
-    if(narrow){const x=W-11;P=[[W+20,h2.y-30],[x,h2.y+h2.h],[x-4,cols.y+cols.h*0.25],[x+3,cols.y+cols.h*0.55],[x-3,cols.y+cols.h*0.85],[x,mail.y-40],[Math.min(W-14,mail.x+mail.w+14),my],[mail.x,my]];}
-    else{const L=cols.x+(cols.w-parseFloat(getComputedStyle(ab.querySelector('.cols')).columnGap))*1.25/2.25, gx=L+parseFloat(getComputedStyle(ab.querySelector('.cols')).columnGap)/2;
-      P=[[W+20,h2.y+h2.h*0.2],[W*0.84,h2.y+h2.h*0.75],[gx+14,cols.y-14],[gx-12,cols.y+cols.h*0.3],[gx+12,cols.y+cols.h*0.62],[gx,cols.y+cols.h+20],[mail.x+mail.w+30,my-6],[mail.x+mail.w,my],[mail.x,my]];}
+    if(narrow){const x=W-11;X0=x;P=[[x,0],[x,h2.y+h2.h],[x-4,cols.y+cols.h*0.25],[x+3,cols.y+cols.h*0.55],[x-3,cols.y+cols.h*0.85],[x,mail.y-40],[Math.min(W-14,mail.x+mail.w+14),my],[mail.x,my]];}
+    else{const cg=parseFloat(getComputedStyle(ab.querySelector('.cols')).columnGap),Lc=cols.x+(cols.w-cg)*1.25/2.25,gx=Lc+cg/2;X0=W*0.84;
+      P=[[X0,0],[W*0.86,h2.y*0.6],[W*0.82,h2.y+h2.h*0.8],[gx+14,cols.y-14],[gx-12,cols.y+cols.h*0.3],[gx+12,cols.y+cols.h*0.62],[gx,cols.y+cols.h+20],[mail.x+mail.w+30,my-6],[mail.x+mail.w,my],[mail.x,my]];}
     let d=`M ${P[0][0]} ${P[0][1]}`;
     for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
       d+=` C ${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6}, ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6}, ${p2[0]} ${p2[1]}`;}
@@ -340,15 +340,28 @@ Promise.all([document.fonts.load('700 40px Raela'),document.fonts.load('300 40px
     el.classList.add('in');el.querySelectorAll('[data-to]').forEach(count);io.unobserve(el);}),{threshold:.18});
   ab.querySelectorAll('.rv').forEach(el=>io.observe(el));
   // scroll: hero recedes, headline lights word by word, line draws
-  const ov=document.getElementById('ov');
+  // the logo unravels along its own pen path; the ink leaves through the tail of the "a" as one line
+  const NS2='http://www.w3.org/2000/svg',ovs=document.getElementById('ov');
+  const bridge=document.createElementNS(NS2,'path');bridge.setAttribute('fill','none');bridge.setAttribute('stroke','#0a0a0a');bridge.setAttribute('stroke-linecap','round');ovs.appendChild(bridge);
+  const csT=document.getElementById('cs'),inf=document.getElementById('info');
   function onScroll(){
-    const vh=innerHeight,y=scrollY;
-    const p=Math.min(1,y/vh);
-    if(ov){ov.style.transform=`translateY(${-p*vh*0.18}px) scale(${1-p*0.08})`;ov.style.opacity=1-p*0.75;ov.style.transformOrigin='50% 40%';}
-    const R=ab.getBoundingClientRect();
-    const hp=Math.min(1,Math.max(0,(vh*0.85-R.top)/(vh*0.55)));
-    words.forEach((w,i)=>w.classList.toggle('on',hp>(i+0.5)/words.length));
-    if(L){const lp=Math.min(1,Math.max(0,(vh*0.9-R.top)/(ab.offsetHeight-vh*0.35)));fp.style.strokeDashoffset=L*(1-lp);}
+    const vh=innerHeight,y=scrollY,R=ab.getBoundingClientRect();
+    const ready=document.documentElement.classList.contains('scroll')&&typeof WD!=='undefined'&&WD.length;
+    const q=ready?Math.min(1,Math.max(0,y/(vh*0.26))):0, e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+    if(ready){
+      const k=SEQ.length-1;wordAt(k,1,e);
+      csT.style.opacity=Math.max(0,1-q*2.2);if(inf)inf.style.opacity=Math.max(0,1-q*3);
+      const ex=WD[k].ex,Ex=G.ox+ex[0]*G.s,Ey=G.oy+ex[1]*G.s,W=innerWidth,ty=R.top;
+      if(q>0.001&&ty>Ey-4){
+        const dy=ty-Ey,d=`M ${Ex} ${Ey} C ${Ex+Math.min(W*0.06,(X0-Ex)*0.6)} ${Ey-Math.min(40,dy*0.25)}, ${X0} ${Ey+dy*0.15}, ${X0} ${ty+2}`;
+        bridge.setAttribute('d',d);const Lb=bridge.getTotalLength();
+        const lw=SW*VIRA_K*G.s; bridge.setAttribute('stroke-width',(lw+(3-lw)*e).toFixed(2));
+        bridge.style.strokeDasharray=`${Lb*e} ${Lb*3}`;bridge.style.visibility='visible';
+      }else bridge.style.visibility='hidden';
+    }
+    const words2=words;const hp=Math.min(1,Math.max(0,(vh*0.85-R.top)/(vh*0.55)));
+    words2.forEach((w,i)=>w.classList.toggle('on',hp>(i+0.5)/words2.length));
+    if(L){const t0=vh*0.74;const lp=q<1?0:Math.min(1,Math.max(0,(t0-R.top)/(ab.offsetHeight-vh*0.3)));fp.style.strokeDashoffset=L*(1-lp);}
   }
   const ready=()=>{if(!document.documentElement.classList.contains('scroll'))return setTimeout(ready,300);buildLine();onScroll();};
   addEventListener('scroll',onScroll,{passive:true});
